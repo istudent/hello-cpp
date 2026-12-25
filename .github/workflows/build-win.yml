@@ -1,0 +1,20 @@
+name: Build Windows C++ Zip
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Compile hello.exe
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
+          cl /EHsc /O2 /MT /std:c++17 main.cpp /Fe:hello.exe ws2_32.lib
+      - name: Package zip
+        shell: pwsh
+        run: Compress-Archive -Path .\hello.exe, .\web.config -DestinationPath .\hello-cpp.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hello-cpp-zip
+          path: hello-cpp.zip
